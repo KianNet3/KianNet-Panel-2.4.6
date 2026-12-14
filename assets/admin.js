@@ -60,9 +60,9 @@ async function refreshDevices(){
  const data=await api("/admin/devices");devices=data.devices||[];
  $("total").textContent=fa(devices.length);$("online").textContent=fa(devices.filter(d=>d.active).length);
  const q=($("deviceSearch").value||"").trim().toLowerCase();
- $("deviceRows").innerHTML=devices.filter(d=>String(d.device_id).toLowerCase().includes(q)).map(d=>
- '<tr><td><b>'+esc(d.device_id)+'</b></td><td>'+mins(d.remaining_ms)+'</td><td>'+(d.disabled?'<span class="pill">مسدود</span>':d.active?'<span class="pill">آنلاین</span>':'آفلاین')+'</td><td><button class="table-action" data-device="'+esc(d.device_id)+'" data-disabled="'+(d.disabled?0:1)+'">'+(d.disabled?"رفع مسدودی":"مسدودکردن")+'</button></td></tr>'
- ).join("")||'<tr><td colspan="4" class="empty">دستگاهی ثبت نشده است.</td></tr>';
+ $("deviceRows").innerHTML=devices.filter(d=>(String(d.device_code||"")+" "+String(d.device_id||"")).toLowerCase().includes(q)).map(d=>
+ '<tr><td><b>'+esc(d.device_code||d.device_id)+'</b><small style="display:block;opacity:.55;font-size:9px">'+esc(d.device_id)+'</small></td><td>'+mins(d.used_ms)+'</td><td>'+mins(d.remaining_ms)+'</td><td>'+(d.disabled?'<span class="pill">مسدود</span>':d.active?'<span class="pill">آنلاین</span>':'آفلاین')+'</td><td><button class="table-action" data-device="'+esc(d.device_id)+'" data-disabled="'+(d.disabled?0:1)+'">'+(d.disabled?"رفع مسدودی":"مسدودکردن")+'</button></td></tr>'
+ ).join("")||'<tr><td colspan="5" class="empty">دستگاهی ثبت نشده است.</td></tr>';
 }
 async function refresh(){await readPolicy();await refreshDevices();result("conn","اتصال به GitHub و سرور قبلی KianNet برقرار شد.");}
 $("connect").onclick=async()=>{
