@@ -122,6 +122,15 @@ export default {
       const quota = await getQuota(env, device.deviceHash, now);
 
       if (url.pathname === "/api/v1/quota/status") {
+        const settingsRows = await env.DB.prepare("SELECT key,value FROM app_settings").all<any>();
+        const settings = Object.fromEntries((settingsRows.results ?? []).map((x:any) => [x.key, JSON.parse(x.value)]));
+        if (settings.serviceEnabled === false || settings.maintenance === true || settings.publicBlocked === true) {
+          return json({error:"service_unavailable",message:settings.maintenanceMessage || settings.publicMessage || "سرویس موقتاً در دسترس نیست"}, 403);
+        }
+        const appVersion = request.headers.get("x-app-version") || "0";
+        if (settings.forceUpdate === true && settings.minimumVersion && versionLess(appVersion, String(settings.minimumVersion))) {
+          return json({error:"update_required",message:"برای ادامه استفاده، برنامه را به نسخه " + settings.minimumVersion + " بروزرسانی کن."}, 426);
+        }
         return json({deviceCode:device.deviceCode, remainingMs:quota.remaining_ms, dailyLimitMs:DAILY_QUOTA_MS, day:quota.quota_day, active:!!quota.active});
       }
       if (url.pathname === "/api/v1/quota/start") {
