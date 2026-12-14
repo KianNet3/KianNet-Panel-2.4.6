@@ -6,12 +6,11 @@ export interface Env {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const DAILY_QUOTA_MS = 70 * 60 * 1000;
-const MAX_HEARTBEAT_GAP_MS = 30_000;
 
 function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "access-control-allow-origin": "*" }
   });
 }
 
@@ -129,7 +128,7 @@ export default {
       }
       if (url.pathname === "/api/v1/quota/heartbeat" || url.pathname === "/api/v1/quota/stop") {
         if (!quota.active || !quota.last_heartbeat_ms) return json({active:false,remainingMs:quota.remaining_ms});
-        const elapsed = Math.min(Math.max(0, now - quota.last_heartbeat_ms), MAX_HEARTBEAT_GAP_MS);
+        const elapsed = Math.max(0, now - quota.last_heartbeat_ms);
         const remaining = Math.max(0, quota.remaining_ms - elapsed);
         const stop = url.pathname.endsWith("/stop") || remaining === 0;
         await env.DB.prepare(
