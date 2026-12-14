@@ -1,4 +1,5 @@
 {
-  "workerUrl": "",
-  "updatedAt": null
+  "apiUrl": "https://kiannet-control-api-production.up.railway.app",
+  "workerUrl": "https://kiannet-control-api-production.up.railway.app",
+  "updatedAt": "2026-12-14T13:54:29.415Z"
 }
