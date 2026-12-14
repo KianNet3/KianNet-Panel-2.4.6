@@ -12,16 +12,17 @@
   "freeQuotaTotalMinutes": 100,
   "freeQuotaFirstSessionMinutes": 50,
   "freeConfigRefreshMinutes": 50,
-  "adEnabled": false,
-  "adText": "",
+  "adEnabled": true,
+  "adText": "کیان‌نت | اتصال پایدار و سرورهای رایگان و اختصاصی\nپشتیبانی: @Kian_20260\nکانال: t.me/kian_Net1",
   "adImageUrl": "",
   "adDurationSeconds": 8,
   "announcementEnabled": false,
   "announcementTitle": "",
   "announcementText": "",
   "announcementUpdatedAt": "",
-  "updatedAt": "2026-12-14T21:31:06.615Z",
+  "updatedAt": "2026-12-14T21:32:15.325Z",
   "maintenanceMessage": "درحال تست تست پنل 1",
   "forceUpdate": false,
-  "minimumVersion": "2.4.6"
+  "minimumVersion": "2.4.6",
+  "adRepeatMinutes": 60
 }
