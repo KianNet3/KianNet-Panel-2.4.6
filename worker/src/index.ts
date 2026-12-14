@@ -1,3 +1,4 @@
+import { handleAdmin } from "./admin";
 export interface Env {
   DB: D1Database;
   DEVICE_HASH_SECRET: string;
@@ -79,21 +80,7 @@ export default {
     }});
     try {
       const now = Date.now();
-      if (url.pathname.startsWith("/api/v1/admin/")) {
-        if (!env.ADMIN_API_KEY || request.headers.get("x-admin-key") !== env.ADMIN_API_KEY) return json({error:"admin_unauthorized"},401);
-        if (url.pathname === "/api/v1/admin/devices" && request.method === "GET") {
-          const result = await env.DB.prepare("SELECT device_code, quota_day, remaining_ms, active, created_at_ms FROM devices ORDER BY created_at_ms DESC LIMIT 500").all();
-          return json({devices:result.results ?? []});
-        }
-        if (url.pathname === "/api/v1/admin/quota" && request.method === "POST") {
-          const body = await request.json() as { deviceCode?: string; minutes?: number };
-          if (!body.deviceCode || !Number.isInteger(body.minutes) || body.minutes < 0 || body.minutes > 70) return json({error:"invalid_quota"},400);
-          const result = await env.DB.prepare("UPDATE devices SET remaining_ms = ?, active = 0, last_heartbeat_ms = NULL, quota_day = ? WHERE device_code = ?").bind(body.minutes * 60000, tehranDay(new Date(now)), body.deviceCode).run();
-          if (!result.meta.changes) return json({error:"device_not_found"},404);
-          return json({updated:true,deviceCode:body.deviceCode,remainingMs:body.minutes * 60000});
-        }
-        return json({error:"not_found"},404);
-      }
+      if (url.pathname.startsWith("/api/v1/admin/")) return await handleAdmin(request, env, url, now);
       if (request.method !== "POST") return json({error:"method_not_allowed"},405);
       if (url.pathname === "/api/v1/quota/register") {
         const body = await request.json() as { androidId?: string };
