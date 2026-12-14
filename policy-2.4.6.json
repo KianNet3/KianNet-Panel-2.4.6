@@ -2,7 +2,7 @@
   "targetVersionName": "2.4.6",
   "targetVersionCode": 769,
   "enabled": true,
-  "maintenance": true,
+  "maintenance": false,
   "blocked": false,
   "minVersionCode": 1,
   "latestVersionName": "2.4.6",
@@ -20,7 +20,7 @@
   "announcementTitle": "",
   "announcementText": "",
   "announcementUpdatedAt": "",
-  "updatedAt": "2026-12-14T21:15:35.698Z",
+  "updatedAt": "2026-12-14T21:30:31.869Z",
   "maintenanceMessage": "درحال تست تست پنل 1",
   "forceUpdate": false,
   "minimumVersion": "2.4.6"
