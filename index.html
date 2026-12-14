@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#080d1b">
+  <title>پنل مدیریت KianNet VPN 2.4.6</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark">K</div><div><b>KianNet</b><small>CONTROL CENTER · 2.4.6</small></div></div>
+    <nav><button class="nav active" data-view="overview">◈ <span>نمای کلی</span></button><button class="nav" data-view="devices">▦ <span>دستگاه‌ها و سهمیه</span></button><button class="nav" data-view="settings">⚙ <span>اتصال به سرور</span></button></nav>
+    <div class="side-foot"><span class="pulse"></span> پنل اختصاصی نسخه ۲.۴.۶</div>
+  </aside>
+  <main>
+    <header><div><div class="eyebrow">KIANNET / ADMINISTRATION</div><h1 id="page-title">نمای کلی</h1></div><div class="head-actions"><span class="version">VERSION 2.4.6</span><button class="btn ghost" id="refresh">↻ بروزرسانی</button></div></header>
+    <section id="connection-warning" class="notice"><b>اتصال پنل تنظیم نشده</b><span>برای مشاهده اطلاعات، نشانی Worker و کلید مدیریت را در بخش «اتصال به سرور» وارد کن.</span><button class="btn small" data-goto="settings">تنظیم اتصال</button></section>
+    <section id="overview" class="view">
+      <div class="welcome"><div><div class="eyebrow">KIAN NET VPN</div><h2>مدیریت هوشمند کاربران</h2><p>کنترل دستگاه‌ها و سهمیه رایگان روزانه از یک پنل اختصاصی.</p></div><div class="welcome-icon">K<span>✦</span></div></div>
+      <div class="stats">
+        <article class="stat"><span>کل دستگاه‌های ثبت‌شده</span><strong id="total-devices">—</strong><small>شناسه‌های ثبت‌شده در سرور</small></article>
+        <article class="stat"><span>دستگاه‌های در حال اتصال</span><strong id="active-devices">—</strong><small>وضعیت آخرین heartbeat</small></article>
+        <article class="stat"><span>سهمیه روزانه پیش‌فرض</span><strong>۷۰ <i>دقیقه</i></strong><small>بازنشانی روزانه ساعت ۰۰:۰۰ تهران</small></article>
+      </div>
+      <div class="panel-card"><div class="section-head"><div><h3>آخرین دستگاه‌ها</h3><p>جدیدترین دستگاه‌های ثبت‌شده در سرور</p></div><button class="text-btn" data-goto="devices">مشاهده همه ←</button></div><div id="recent-list" class="device-list empty">برای دریافت اطلاعات، اتصال پنل را تنظیم کن.</div></div>
+      <div class="footnote">اطلاعات این صفحه مستقیماً از API پنل خوانده می‌شود؛ هیچ داده نمونه‌ای نمایش داده نمی‌شود.</div>
+    </section>
+    <section id="devices" class="view hidden">
+      <div class="section-head page-section"><div><h2>دستگاه‌ها و سهمیه</h2><p>مشاهده کد اختصاصی و مدیریت زمان باقی‌مانده هر دستگاه</p></div><button class="btn" id="load-devices">↻ دریافت دستگاه‌ها</button></div>
+      <div class="toolbar"><input id="search" placeholder="جستجو با کد دستگاه مثل KN-8F29A6"><span id="device-count">۰ دستگاه</span></div>
+      <div class="panel-card table-wrap"><table><thead><tr><th>کد اختصاصی</th><th>سهمیه باقی‌مانده</th><th>وضعیت</th><th>روز سهمیه</th><th>عملیات</th></tr></thead><tbody id="device-rows"><tr><td colspan="5" class="empty">ابتدا اتصال پنل را تنظیم کن.</td></tr></tbody></table></div>
+      <div class="footnote">تغییر سهمیه از سمت سرور انجام می‌شود و روی نصب مجدد برنامه نیز باقی می‌ماند.</div>
+    </section>
+    <section id="settings" class="view hidden">
+      <div class="section-head page-section"><div><h2>اتصال به سرور</h2><p>تنظیم ارتباط امن پنل با Worker نسخه ۲.۴.۶</p></div></div>
+      <div class="panel-card settings-card">
+        <label>آدرس Worker API</label><input id="api-url" placeholder="https://your-worker.your-subdomain.workers.dev">
+        <label>کلید مدیریت (ADMIN_API_KEY)</label><input id="admin-key" type="password" placeholder="کلید محرمانه Cloudflare Worker">
+        <div class="security-note">کلید مدیریت فقط در حافظه همین مرورگر تا زمان بستن تب نگهداری می‌شود. آن را داخل کد سایت یا مخزن GitHub قرار نده.</div>
+        <div class="actions"><button class="btn" id="save-settings">ذخیره و آزمایش اتصال</button><span id="connection-state"></span></div>
+      </div>
+      <div class="panel-card info-card"><h3>تنظیمات لازم در Cloudflare</h3><ul><li>متغیر محرمانه <code>ADMIN_API_KEY</code> را تعریف کن.</li><li>متغیر محرمانه <code>DEVICE_HASH_SECRET</code> را تعریف کن.</li><li>دیتابیس D1 را با فایل <code>worker/schema.sql</code> بساز و به Worker با نام <code>DB</code> متصل کن.</li><li>مقدار <code>database_id</code> در فایل <code>worker/wrangler.toml</code> را با شناسه واقعی دیتابیس جایگزین کن.</li></ul></div>
+    </section>
+  </main>
+</div>
+<div class="modal hidden" id="quota-modal"><div class="modal-box"><button class="close" id="close-modal">×</button><div class="eyebrow">DEVICE QUOTA</div><h3>تنظیم سهمیه دستگاه</h3><p id="modal-device"></p><label>دقیقه باقی‌مانده (۰ تا ۷۰)</label><input id="quota-minutes" type="number" min="0" max="70" value="70"><div class="actions"><button class="btn" id="apply-quota">ثبت سهمیه</button><button class="btn ghost" id="cancel-quota">انصراف</button></div><div id="quota-result"></div></div></div>
+<script src="assets/app.js"></script>
+</body></html>
