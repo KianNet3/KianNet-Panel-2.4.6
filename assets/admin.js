@@ -5,6 +5,7 @@ const API_BASE="https://kiannet-control-api-production.up.railway.app";
 let token="",policy={},policySha="",devices=[];
 const fa=n=>new Intl.NumberFormat("fa-IR").format(Number(n)||0);
 const mins=n=>fa(Math.floor(Math.max(0,Number(n)||0)/60000))+" دقیقه";
+const deviceCode=id=>"KN-"+String(id||"").replace(/[^a-f0-9]/gi,"").toUpperCase().slice(-12);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function result(id,msg,bad=false){$(id).textContent=msg;$(id).style.color=bad?"var(--red)":"var(--green)"}
 function ghHeaders(){return {"Accept":"application/vnd.github+json","Authorization":"Bearer "+token,"X-GitHub-Api-Version":"2022-11-28"}}
@@ -61,7 +62,7 @@ async function refreshDevices(){
  $("total").textContent=fa(devices.length);$("online").textContent=fa(devices.filter(d=>d.active).length);
  const q=($("deviceSearch").value||"").trim().toLowerCase();
  $("deviceRows").innerHTML=devices.filter(d=>(String(d.device_code||"")+" "+String(d.device_id||"")).toLowerCase().includes(q)).map(d=>
- '<tr><td><b>'+esc(d.device_code||d.device_id)+'</b><small style="display:block;opacity:.55;font-size:9px">'+esc(d.device_id)+'</small></td><td>'+mins(d.used_ms)+'</td><td>'+mins(d.remaining_ms)+'</td><td>'+(d.disabled?'<span class="pill">مسدود</span>':d.active?'<span class="pill">آنلاین</span>':'آفلاین')+'</td><td><button class="table-action" data-device="'+esc(d.device_id)+'" data-disabled="'+(d.disabled?0:1)+'">'+(d.disabled?"رفع مسدودی":"مسدودکردن")+'</button></td></tr>'
+ '<tr><td><b>'+esc(d.device_code||deviceCode(d.device_id))+'</b><small style="display:block;opacity:.55;font-size:9px">'+esc(d.device_id)+'</small></td><td>'+mins(d.used_ms)+'</td><td>'+mins(d.remaining_ms)+'</td><td>'+(d.disabled?'<span class="pill">مسدود</span>':d.active?'<span class="pill">آنلاین</span>':'آفلاین')+'</td><td><button class="table-action" data-device="'+esc(d.device_id)+'" data-disabled="'+(d.disabled?0:1)+'">'+(d.disabled?"رفع مسدودی":"مسدودکردن")+'</button></td></tr>'
  ).join("")||'<tr><td colspan="5" class="empty">دستگاهی ثبت نشده است.</td></tr>';
 }
 async function refresh(){await readPolicy();await refreshDevices();result("conn","اتصال به GitHub و سرور قبلی KianNet برقرار شد.");}
