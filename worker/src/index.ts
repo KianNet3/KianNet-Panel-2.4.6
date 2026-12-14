@@ -8,6 +8,16 @@ export interface Env {
 const DAY_MS = 24 * 60 * 60 * 1000;
 const DAILY_QUOTA_MS = 70 * 60 * 1000;
 
+function versionLess(current: string, minimum: string): boolean {
+  const a = current.split(".").map(v => Number.parseInt(v, 10) || 0);
+  const b = minimum.split(".").map(v => Number.parseInt(v, 10) || 0);
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    const left = a[i] ?? 0, right = b[i] ?? 0;
+    if (left !== right) return left < right;
+  }
+  return false;
+}
+
 function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {
     status,
@@ -76,7 +86,7 @@ export default {
     const url = new URL(request.url);
     if (request.method === "OPTIONS") return new Response(null, { headers: {
       "access-control-allow-origin": "*", "access-control-allow-methods": "GET, POST, OPTIONS",
-      "access-control-allow-headers": "content-type, authorization, x-android-id, x-admin-key"
+      "access-control-allow-headers": "content-type, authorization, x-android-id, x-admin-key, x-app-version"
     }});
     try {
       const now = Date.now();
@@ -129,11 +139,21 @@ export default {
         if (!quota.active || !quota.last_heartbeat_ms) return json({active:false,remainingMs:quota.remaining_ms});
         const elapsed = Math.max(0, now - quota.last_heartbeat_ms);
         const remaining = Math.max(0, quota.remaining_ms - elapsed);
-        const stop = url.pathname.endsWith("/stop") || remaining === 0;
+        const settingsRows = await env.DB.prepare("SELECT key,value FROM app_settings").all<any>();
+        const settings = Object.fromEntries((settingsRows.results ?? []).map((x:any) => [x.key, JSON.parse(x.value)]));
+        const appVersion = request.headers.get("x-app-version") || "0";
+        const policyStop = settings.serviceEnabled === false || settings.maintenance === true ||
+          settings.publicBlocked === true ||
+          (settings.forceUpdate === true && settings.minimumVersion && versionLess(appVersion, String(settings.minimumVersion)));
+        const stop = url.pathname.endsWith("/stop") || remaining === 0 || policyStop;
         await env.DB.prepare(
           "UPDATE devices SET remaining_ms = ?, active = ?, last_heartbeat_ms = ? WHERE device_hash = ?"
         ).bind(remaining, stop ? 0 : 1, stop ? null : now, device.deviceHash).run();
-        return json({active:!stop,remainingMs:remaining,exhausted:remaining===0});
+        if (stop) {
+          await env.DB.prepare("INSERT INTO device_events(device_code,event,at_ms,detail) VALUES(?,?,?,?)")
+            .bind(device.deviceCode, url.pathname.endsWith("/stop") ? "quota_stop" : policyStop ? "policy_stop" : "quota_exhausted", now, "").run();
+        }
+        return json({active:!stop,remainingMs:remaining,exhausted:remaining===0,policyBlocked:policyStop});
       }
       return json({error:"not_found"},404);
     } catch (error) {
