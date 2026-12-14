@@ -34,6 +34,15 @@ async function tokenHash(token: string): Promise<string> {
   return [...new Uint8Array(digest)].map(v => v.toString(16).padStart(2, "0")).join("");
 }
 
+async function stableDeviceToken(env: Env, deviceHash: string): Promise<string> {
+  const key = await crypto.subtle.importKey(
+    "raw", new TextEncoder().encode(env.DEVICE_HASH_SECRET),
+    { name: "HMAC", hash: "SHA-256" }, false, ["sign"]
+  );
+  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode("kiannet-device-token:" + deviceHash));
+  return [...new Uint8Array(sig)].map(v => v.toString(16).padStart(2, "0")).join("");
+}
+
 async function authDevice(request: Request, env: Env) {
   const token = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
   const androidId = request.headers.get("x-android-id");
@@ -79,17 +88,13 @@ export default {
         let row = await env.DB.prepare(
           "SELECT device_code, token_hash, quota_day, remaining_ms FROM devices WHERE device_hash = ?"
         ).bind(deviceHash).first<{device_code:string;token_hash:string;quota_day:string;remaining_ms:number}>();
-        let token: string;
+        const token = await stableDeviceToken(env, deviceHash);
         if (!row) {
-          token = crypto.randomUUID() + crypto.randomUUID();
           const code = "KN-" + crypto.randomUUID().replace(/-/g,"").slice(0,6).toUpperCase();
           await env.DB.prepare(
             "INSERT INTO devices (device_hash, device_code, token_hash, quota_day, remaining_ms, active, created_at_ms) VALUES (?, ?, ?, ?, ?, 0, ?)"
           ).bind(deviceHash, code, await tokenHash(token), tehranDay(new Date(now)), DAILY_QUOTA_MS, now).run();
           row = { device_code: code, token_hash: "", quota_day: tehranDay(new Date(now)), remaining_ms: DAILY_QUOTA_MS };
-        } else {
-          // A stable token is returned only at registration; the app must persist it securely.
-          return json({ deviceCode: row.device_code, requiresRebind: true, error: "token_restore_required" }, 409);
         }
         return json({ deviceCode: row.device_code, token, remainingMs: row.remaining_ms, dailyLimitMs: DAILY_QUOTA_MS });
       }
