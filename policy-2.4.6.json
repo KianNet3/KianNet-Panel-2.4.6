@@ -13,16 +13,17 @@
   "freeQuotaFirstSessionMinutes": 50,
   "freeConfigRefreshMinutes": 50,
   "adEnabled": true,
-  "adText": "کیان‌نت | اتصال پایدار و سرورهای رایگان و اختصاصی\nپشتیبانی: @Kian_20260\nکانال: t.me/kian_Net1",
+  "adText": "کیان‌نت | اتصال پایدار و سرورهای رایگان و اختصاصی\nکانال: t.me/kian_Net1",
   "adImageUrl": "",
   "adDurationSeconds": 8,
   "announcementEnabled": false,
   "announcementTitle": "",
   "announcementText": "",
   "announcementUpdatedAt": "",
-  "updatedAt": "2026-12-14T22:01:10.166Z",
+  "updatedAt": "2026-12-14T22:02:10.876Z",
   "maintenanceMessage": "",
   "forceUpdate": false,
   "minimumVersion": "2.4.6",
-  "adRepeatMinutes": 60
+  "adRepeatMinutes": 60,
+  "adTitle": "KianNet"
 }
