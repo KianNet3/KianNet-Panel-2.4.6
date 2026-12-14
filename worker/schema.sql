@@ -9,3 +9,4 @@ CREATE TABLE IF NOT EXISTS devices (
   created_at_ms INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_devices_device_code ON devices(device_code);
+CREATE INDEX IF NOT EXISTS idx_devices_created_at ON devices(created_at_ms);
