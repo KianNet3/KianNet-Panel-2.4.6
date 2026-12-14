@@ -1,21 +1,110 @@
-fetch("./api-config.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(c=>{if(c?.workerUrl&&$("api")&&!$("api").value)$("api").value=c.workerUrl}).catch(()=>{});
-const $=id=>document.getElementById(id);let devices=[];
-const api=()=>($("api").value||"").trim().replace(/\/$/,"");const key=()=>($("key").value||"").trim();
-async function call(path,method="GET",body){if(!api()||!key())throw Error("آدرس Worker و کلید مدیریت لازم است.");const r=await fetch(api()+path,{method,headers:{"x-admin-key":key(),"content-type":"application/json"},body:body?JSON.stringify(body):undefined});const d=await r.json().catch(()=>({error:"پاسخ نامعتبر"}));if(!r.ok)throw Error(d.error||"خطای سرور "+r.status);return d}
-const fa=n=>new Intl.NumberFormat("fa-IR").format(n);const mins=n=>fa(Math.floor(Math.max(0,n||0)/60000))+" دقیقه";const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-async function refresh(){const [st,ds,ads]=await Promise.all([call("/api/v1/admin/stats"),call("/api/v1/admin/devices"),call("/api/v1/admin/ads")]);$("total").textContent=fa(st.total);$("online").textContent=fa(st.online);devices=ds.devices||[];renderDevices();renderAds(ads.ads||[]);const cfg=await call("/api/v1/admin/settings");const x=cfg.settings||{};$("enabled").checked=x.serviceEnabled!==false;$("maintenance").checked=!!x.maintenance;$("maintenanceMessage").value=x.maintenanceMessage||"";$("publicBlocked").checked=!!x.publicBlocked;$("forceUpdate").checked=!!x.forceUpdate;$("minimumVersion").value=x.minimumVersion||"2.4.6";$("updateUrl").value=x.updateUrl||"";$("publicMessage").value=x.publicMessage||"";$("dailyQuotaEnabled").checked=x.dailyQuotaEnabled!==false;$("dailyQuotaMinutes").value=x.dailyQuotaMinutes??70;$("firstConnectionMinutes").value=x.firstConnectionMinutes??40;$("configFetchWindowMinutes").value=x.configFetchWindowMinutes??30;updateQuotaPreview()}
-function renderDevices(){let q=$("deviceSearch").value.toLowerCase();$("deviceRows").innerHTML=devices.filter(d=>d.device_code.toLowerCase().includes(q)).map(d=>'<tr><td><b>'+esc(d.device_code)+'</b><br><span class="muted">'+esc(d.admin_note||"بدون یادداشت")+'</span></td><td>'+mins(d.remaining_ms)+'</td><td>'+(d.blocked?'<span class="pill">مسدود</span>':d.active?'<span class="pill">آنلاین</span>':'آفلاین')+'</td><td><button class="table-action" data-op="quota" data-code="'+esc(d.device_code)+'">سهمیه</button> <button class="table-action" data-op="block" data-code="'+esc(d.device_code)+'" data-block="'+(d.blocked?0:1)+'">'+(d.blocked?"رفع مسدودی":"مسدود")+'</button> <button class="table-action" data-op="note" data-code="'+esc(d.device_code)+'">یادداشت</button> <button class="table-action" data-op="disconnect" data-code="'+esc(d.device_code)+'">قطع</button> <button class="table-action" data-op="history" data-code="'+esc(d.device_code)+'">تاریخچه</button></td></tr>').join("")||'<tr><td colspan="4" class="empty">دستگاهی یافت نشد.</td></tr>'}
-function renderAds(ads){$("adList").innerHTML=ads.map(a=>'<div class="device-row"><span><b>'+esc(a.title)+'</b><br><small>'+esc(a.placement)+' · '+(a.active?"فعال":"متوقف")+'</small></span><button class="table-action" data-ad="'+a.id+'" data-active="'+(a.active?0:1)+'">'+(a.active?"توقف":"فعال‌سازی")+'</button></div>').join("")||"تبلیغی ثبت نشده."}
-$("connect").onclick=async()=>{try{await refresh();$("conn").textContent="اتصال برقرار شد."}catch(e){$("conn").textContent=e.message}};
-$("saveService").onclick=async()=>{try{await call("/api/v1/admin/settings","POST",{serviceEnabled:$("enabled").checked,maintenance:$("maintenance").checked,maintenanceMessage:$("maintenanceMessage").value,publicBlocked:$("publicBlocked").checked,forceUpdate:$("forceUpdate").checked,minimumVersion:$("minimumVersion").value,updateUrl:$("updateUrl").value,publicMessage:$("publicMessage").value});$("serviceResult").textContent="تنظیمات ذخیره شد."}catch(e){$("serviceResult").textContent=e.message}};
-$("sendBroadcast").onclick=async()=>{try{await call("/api/v1/admin/broadcasts","POST",{message:$("broadcastText").value});$("broadcastResult").textContent="پیام در فهرست پیام‌های عمومی ثبت شد."}catch(e){$("broadcastResult").textContent=e.message}};
-$("createAd").onclick=async()=>{try{await call("/api/v1/admin/ads","POST",{title:$("adTitle").value,body:$("adBody").value,imageUrl:$("adImage").value,placement:$("adPlacement").value,startsAt:$("adStart").value?Number($("adStart").value):null,endsAt:$("adEnd").value?Number($("adEnd").value):null,repeatMinutes:Number($("adRepeat").value)});$("adResult").textContent="تبلیغ ثبت شد.";await refresh()}catch(e){$("adResult").textContent=e.message}};
-$("deviceRows").onclick=async e=>{const b=e.target.closest("button");if(!b)return;const code=b.dataset.code,op=b.dataset.op;try{if(op==="quota"){const n=prompt("چند دقیقه باقی‌مانده تنظیم شود؟","70");if(n===null)return;await call("/api/v1/admin/quota","POST",{deviceCode:code,minutes:Number(n)})}if(op==="block")await call("/api/v1/admin/devices/"+code+"/block","POST",{blocked:b.dataset.block==="1"});if(op==="note"){const d=devices.find(x=>x.device_code===code);const note=prompt("یادداشت مدیر:",d?.admin_note||"");if(note===null)return;await call("/api/v1/admin/devices/"+code+"/note","POST",{note})}if(op==="disconnect")await call("/api/v1/admin/devices/"+code+"/disconnect","POST",{});if(op==="history"){const h=await call("/api/v1/admin/devices/"+code+"/history");$("deviceResult").textContent=JSON.stringify(h.events,null,2)}await refresh()}catch(e){$("deviceResult").textContent=e.message}};
-$("deviceSearch").oninput=renderDevices;$("reloadDevices").onclick=()=>refresh().catch(e=>$("deviceResult").textContent=e.message);
-$("adList").onclick=async e=>{const b=e.target.closest("[data-ad]");if(!b)return;try{await call("/api/v1/admin/ads/"+b.dataset.ad,"PATCH",{active:b.dataset.active==="1"});await refresh()}catch(e){$("adResult").textContent=e.message}};
-$("loadLogs").onclick=async()=>{try{const d=await call("/api/v1/admin/audit");$("logsList").textContent=JSON.stringify(d.logs,null,2)}catch(e){$("logsList").textContent=e.message}};
-$("backup").onclick=async()=>{try{const d=await call("/api/v1/admin/backup");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:"application/json"}));a.download="kiannet-246-backup.json";a.click();URL.revokeObjectURL(a.href)}catch(e){$("logsList").textContent=e.message}};
-
-function updateQuotaPreview(){const total=Math.max(0,Number($("dailyQuotaMinutes").value)||0),first=Math.max(0,Number($("firstConnectionMinutes").value)||0),windowM=Math.max(0,Number($("configFetchWindowMinutes").value)||0);$("quotaPreview").textContent="اتصال دوم: "+fa(Math.max(0,total-first))+" دقیقه · بازه دریافت کانفیگ‌ها: "+fa(windowM)+" دقیقه · بازنشانی روزانه ساعت ۰۰:۰۰ تهران · اعمال روی سرور حداکثر تا ۱۵ ثانیه";}
+"use strict";
+const $=id=>document.getElementById(id);
+const OWNER="KianNet3",REPO="KianNet-Panel-2.4.6",BRANCH="main",POLICY_PATH="policy-2.4.6.json";
+const API_BASE="https://kiannet-control-api-production.up.railway.app";
+let token="",policy={},policySha="",devices=[];
+const fa=n=>new Intl.NumberFormat("fa-IR").format(Number(n)||0);
+const mins=n=>fa(Math.floor(Math.max(0,Number(n)||0)/60000))+" دقیقه";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function result(id,msg,bad=false){$(id).textContent=msg;$(id).style.color=bad?"var(--red)":"var(--green)"}
+function ghHeaders(){return {"Accept":"application/vnd.github+json","Authorization":"Bearer "+token,"X-GitHub-Api-Version":"2022-11-28"}}
+function decode64(s){return decodeURIComponent(escape(atob(s.replace(/\n/g,""))))}
+function encode64(s){return btoa(unescape(encodeURIComponent(s)))}
+async function readPolicy(){
+ const url="https://api.github.com/repos/"+OWNER+"/"+REPO+"/contents/"+POLICY_PATH+"?ref="+BRANCH;
+ const r=await fetch(url,{headers:ghHeaders(),cache:"no-store"}),d=await r.json().catch(()=>({}));
+ if(!r.ok)throw Error("خواندن تنظیمات GitHub ناموفق بود: "+(d.message||r.status));
+ policySha=d.sha;policy=JSON.parse(decode64(d.content));fillPolicy();return policy;
+}
+async function savePolicy(){
+ policy.updatedAt=new Date().toISOString();
+ const url="https://api.github.com/repos/"+OWNER+"/"+REPO+"/contents/"+POLICY_PATH;
+ const r=await fetch(url,{method:"PUT",headers:{...ghHeaders(),"Content-Type":"application/json"},body:JSON.stringify({message:"panel(2.4.6): update live policy settings",content:encode64(JSON.stringify(policy,null,2)+"\n"),sha:policySha,branch:BRANCH})});
+ const d=await r.json().catch(()=>({}));
+ if(!r.ok)throw Error("ذخیره در GitHub ناموفق بود: "+(d.message||r.status));
+ policySha=d.content?.sha||policySha;
+}
+async function api(path,method="GET",body){
+ const r=await fetch(API_BASE+path,{method,headers:{Authorization:"Bearer "+token,"Accept":"application/json","Content-Type":"application/json"},body:body?JSON.stringify(body):undefined,cache:"no-store"});
+ const d=await r.json().catch(()=>({}));
+ if(!r.ok)throw Error(d.error||"خطای API: "+r.status);
+ return d;
+}
+function fillPolicy(){
+ const p=policy;
+ $("dailyQuotaEnabled").checked=p.freeQuotaEnabled!==false;
+ $("dailyQuotaMinutes").value=p.freeQuotaTotalMinutes??70;
+ $("firstConnectionMinutes").value=p.freeQuotaFirstSessionMinutes??40;
+ $("configFetchWindowMinutes").value=p.freeConfigRefreshMinutes??30;
+ $("enabled").checked=p.enabled!==false;
+ $("maintenance").checked=!!p.maintenance;
+ $("maintenanceMessage").value=p.maintenanceMessage||"";
+ $("publicBlocked").checked=!!p.blocked;
+ $("forceUpdate").checked=!!p.forceUpdate;
+ $("minimumVersion").value=p.minimumVersion||"2.4.6";
+ $("updateUrl").value=p.updateUrl||"";
+ $("publicMessage").value=p.message||"";
+ $("broadcastText").value=p.announcementText||"";
+ $("adTitle").value=p.adTitle||"KianNet";
+ $("adBody").value=p.adText||"";
+ $("adImage").value=p.adImageUrl||"";
+ $("adRepeat").value=p.adRepeatMinutes??0;
+ $("adList").textContent=p.adEnabled?(p.adTitle||"KianNet")+" — "+(p.adText||"تبلیغ فعال"):"تبلیغی فعال نیست.";
+ updateQuotaPreview();
+}
+function updateQuotaPreview(){
+ const total=Math.max(0,Number($("dailyQuotaMinutes").value)||0),first=Math.max(0,Number($("firstConnectionMinutes").value)||0),windowM=Math.max(0,Number($("configFetchWindowMinutes").value)||0);
+ $("quotaPreview").textContent="اتصال دوم: "+fa(Math.max(0,total-first))+" دقیقه · بازه دریافت کانفیگ‌ها: "+fa(windowM)+" دقیقه · بازنشانی روزانه ساعت ۰۰:۰۰ تهران";
+}
+async function refreshDevices(){
+ const data=await api("/admin/devices");devices=data.devices||[];
+ $("total").textContent=fa(devices.length);$("online").textContent=fa(devices.filter(d=>d.active).length);
+ const q=($("deviceSearch").value||"").trim().toLowerCase();
+ $("deviceRows").innerHTML=devices.filter(d=>String(d.device_id).toLowerCase().includes(q)).map(d=>
+ '<tr><td><b>'+esc(d.device_id)+'</b></td><td>'+mins(d.remaining_ms)+'</td><td>'+(d.disabled?'<span class="pill">مسدود</span>':d.active?'<span class="pill">آنلاین</span>':'آفلاین')+'</td><td><button class="table-action" data-device="'+esc(d.device_id)+'" data-disabled="'+(d.disabled?0:1)+'">'+(d.disabled?"رفع مسدودی":"مسدودکردن")+'</button></td></tr>'
+ ).join("")||'<tr><td colspan="4" class="empty">دستگاهی ثبت نشده است.</td></tr>';
+}
+async function refresh(){await readPolicy();await refreshDevices();result("conn","اتصال به GitHub و سرور قبلی KianNet برقرار شد.");}
+$("connect").onclick=async()=>{
+ token=($("key").value||"").trim();
+ if(!token){result("conn","توکن GitHub را وارد کن.",true);return}
+ $("connect").disabled=true;result("conn","در حال اتصال...");
+ try{await refresh()}catch(e){result("conn",e.message,true)}finally{$("connect").disabled=false}
+};
+$("saveQuota").onclick=async()=>{
+ try{
+  const total=Number($("dailyQuotaMinutes").value),first=Number($("firstConnectionMinutes").value),windowM=Number($("configFetchWindowMinutes").value);
+  if(!Number.isInteger(total)||total<2||total>1440||!Number.isInteger(first)||first<1||first>=total||!Number.isInteger(windowM)||windowM<0||windowM>1440)throw Error("مقادیر سهمیه معتبر نیست.");
+  policy.freeQuotaEnabled=$("dailyQuotaEnabled").checked;policy.freeQuotaTotalMinutes=total;policy.freeQuotaFirstSessionMinutes=first;policy.freeConfigRefreshMinutes=windowM;
+  await savePolicy();result("quotaResult","تنظیمات سهمیه در GitHub ذخیره شد؛ سرور حداکثر تا ۱۵ ثانیه آن را دریافت می‌کند.");
+ }catch(e){result("quotaResult",e.message,true)}
+};
+$("saveService").onclick=async()=>{
+ try{
+  policy.enabled=$("enabled").checked;policy.maintenance=$("maintenance").checked;policy.maintenanceMessage=$("maintenanceMessage").value.trim();
+  policy.blocked=$("publicBlocked").checked;policy.forceUpdate=$("forceUpdate").checked;policy.minimumVersion=$("minimumVersion").value.trim();
+  policy.minVersionCode=policy.minVersionCode||1;policy.latestVersionName="2.4.6";policy.updateUrl=$("updateUrl").value.trim();policy.message=$("publicMessage").value.trim();
+  await savePolicy();result("serviceResult","تنظیمات سرویس در GitHub ذخیره شد.");
+ }catch(e){result("serviceResult",e.message,true)}
+};
+$("deviceRows").onclick=async e=>{
+ const b=e.target.closest("[data-device]");if(!b)return;
+ try{await api("/admin/device","POST",{deviceId:b.dataset.device,disabled:b.dataset.disabled==="1"});await refreshDevices();result("deviceResult","وضعیت دستگاه تغییر کرد.");}
+ catch(e){result("deviceResult",e.message,true)}
+};
+$("reloadDevices").onclick=()=>refreshDevices().catch(e=>result("deviceResult",e.message,true));
+$("deviceSearch").oninput=()=>{const q=$("deviceSearch").value.toLowerCase();$("deviceRows").querySelectorAll("tr").forEach(row=>row.style.display=row.textContent.toLowerCase().includes(q)?"":"none")};
+$("sendBroadcast").onclick=async()=>{
+ try{policy.announcementEnabled=true;policy.announcementTitle="اطلاعیه KianNet";policy.announcementText=$("broadcastText").value.trim();if(!policy.announcementText)throw Error("متن اطلاعیه را وارد کن.");await savePolicy();result("broadcastResult","اطلاعیه در GitHub ثبت شد و برنامه آن را دریافت می‌کند.");}
+ catch(e){result("broadcastResult",e.message,true)}
+};
+$("createAd").onclick=async()=>{
+ try{policy.adEnabled=true;policy.adTitle=$("adTitle").value.trim()||"KianNet";policy.adText=$("adBody").value.trim();policy.adImageUrl=$("adImage").value.trim();policy.adRepeatMinutes=Number($("adRepeat").value)||0;await savePolicy();$("adList").textContent=policy.adTitle+" — "+(policy.adText||"تصویر تبلیغ");result("adResult","تبلیغ در GitHub ذخیره شد.");}
+ catch(e){result("adResult",e.message,true)}
+};
+$("loadLogs").onclick=()=>{$("logsList").textContent="این اتصال GitHub/Railway گزارش ممیزی جداگانه ندارد."};
+$("backup").onclick=async()=>{
+ try{if(!policy.targetVersionName)await readPolicy();const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(policy,null,2)],{type:"application/json"}));a.download="kiannet-246-policy-backup.json";a.click();URL.revokeObjectURL(a.href);}
+ catch(e){$("logsList").textContent=e.message}
+};
 ["dailyQuotaMinutes","firstConnectionMinutes","configFetchWindowMinutes"].forEach(id=>$(id).addEventListener("input",updateQuotaPreview));
-$("saveQuota").onclick=async()=>{try{const total=Number($("dailyQuotaMinutes").value),first=Number($("firstConnectionMinutes").value),windowM=Number($("configFetchWindowMinutes").value);if(!Number.isInteger(total)||total<1||total>1440||!Number.isInteger(first)||first<1||first>total||!Number.isInteger(windowM)||windowM<0||windowM>1440)throw Error("مقادیر نامعتبر است؛ اتصال اول باید کمتر یا مساوی کل سهمیه باشد.");await call("/api/v1/admin/settings","POST",{dailyQuotaEnabled:$("dailyQuotaEnabled").checked,dailyQuotaMinutes:total,firstConnectionMinutes:first,configFetchWindowMinutes:windowM});$("quotaResult").textContent="تنظیمات سهمیه سراسری ذخیره شد."; }catch(e){$("quotaResult").textContent=e.message}};
