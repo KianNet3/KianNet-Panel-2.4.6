@@ -81,6 +81,13 @@ export default {
     try {
       const now = Date.now();
       if (url.pathname.startsWith("/api/v1/admin/")) return await handleAdmin(request, env, url, now);
+      if (url.pathname === "/api/v1/app/bootstrap" && request.method === "GET") {
+        const rows = await env.DB.prepare("SELECT key,value FROM app_settings").all<any>();
+        const settings = Object.fromEntries((rows.results ?? []).map((x:any) => [x.key, JSON.parse(x.value)]));
+        const broadcasts = await env.DB.prepare("SELECT id,message,created_at_ms FROM broadcasts WHERE active=1 ORDER BY id DESC LIMIT 10").all();
+        const ads = await env.DB.prepare("SELECT id,title,body,image_url,placement,starts_at_ms,ends_at_ms,repeat_minutes FROM ads WHERE active=1 AND (starts_at_ms IS NULL OR starts_at_ms<=?) AND (ends_at_ms IS NULL OR ends_at_ms>=?) ORDER BY id DESC LIMIT 20").bind(now,now).all();
+        return json({settings,broadcasts:broadcasts.results??[],ads:ads.results??[],serverTime:now});
+      }
       if (request.method !== "POST") return json({error:"method_not_allowed"},405);
       if (url.pathname === "/api/v1/quota/register") {
         const body = await request.json() as { androidId?: string };
@@ -108,6 +115,11 @@ export default {
         return json({deviceCode:device.deviceCode, remainingMs:quota.remaining_ms, dailyLimitMs:DAILY_QUOTA_MS, day:quota.quota_day, active:!!quota.active});
       }
       if (url.pathname === "/api/v1/quota/start") {
+        const settingsRows = await env.DB.prepare("SELECT key,value FROM app_settings").all<any>();
+        const settings = Object.fromEntries((settingsRows.results ?? []).map((x:any) => [x.key, JSON.parse(x.value)]));
+        if (settings.serviceEnabled === false || settings.maintenance === true || settings.publicBlocked === true) {
+          return json({error:"service_unavailable",message:settings.maintenanceMessage || settings.publicMessage || "سرویس موقتاً در دسترس نیست"}, 403);
+        }
         if (quota.remaining_ms <= 0) return json({error:"quota_exhausted",remainingMs:0},429);
         await env.DB.prepare("UPDATE devices SET active = 1, last_heartbeat_ms = ? WHERE device_hash = ?")
           .bind(now, device.deviceHash).run();
