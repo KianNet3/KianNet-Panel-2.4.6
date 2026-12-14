@@ -22,7 +22,7 @@ export async function handleAdmin(request:Request,env:Env,url:URL,now:number):Pr
   return out({settings});
  }
  if(p==="/api/v1/admin/settings"&&method==="POST"){
-  const b=await body(request), allowed=["maintenance","maintenanceMessage","publicBlocked","serviceEnabled","minimumVersion","forceUpdate","publicMessage","maxDevicesPerUser"];
+  const b=await body(request), allowed=["maintenance","maintenanceMessage","publicBlocked","serviceEnabled","minimumVersion","forceUpdate","updateUrl","publicMessage","maxDevicesPerUser"];
   for(const k of allowed)if(k in b)await env.DB.prepare("INSERT INTO app_settings(key,value,updated_at_ms) VALUES(?,?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at_ms=excluded.updated_at_ms").bind(k,JSON.stringify(b[k]),now).run();
   await audit(env,"settings_update","",Object.keys(b).join(","));
   return out({saved:true});
