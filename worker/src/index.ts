@@ -50,9 +50,9 @@ async function authDevice(request: Request, env: Env) {
   if (!token || !androidId) return null;
   const deviceHash = await fingerprint(env, androidId);
   const row = await env.DB.prepare(
-    "SELECT device_code, token_hash FROM devices WHERE device_hash = ?"
-  ).bind(deviceHash).first<{device_code:string;token_hash:string}>();
-  if (!row || row.token_hash !== await tokenHash(token)) return null;
+    "SELECT device_code, token_hash, blocked FROM devices WHERE device_hash = ?"
+  ).bind(deviceHash).first<{device_code:string;token_hash:string;blocked:number}>();
+  if (!row || row.blocked || row.token_hash !== await tokenHash(token)) return null;
   return { deviceHash, deviceCode: row.device_code };
 }
 
