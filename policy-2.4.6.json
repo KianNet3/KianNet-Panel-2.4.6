@@ -20,5 +20,8 @@
   "announcementTitle": "",
   "announcementText": "",
   "announcementUpdatedAt": "",
-  "updatedAt": "2026-12-14T18:59:48.694Z"
+  "updatedAt": "2026-12-14T18:59:59.948Z",
+  "maintenanceMessage": "",
+  "forceUpdate": false,
+  "minimumVersion": "2.4.6"
 }
