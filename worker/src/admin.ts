@@ -7,7 +7,7 @@ export async function handleAdmin(request:Request,env:Env,url:URL,now:number):Pr
  const p=url.pathname, method=request.method;
  if(!env.ADMIN_API_KEY||request.headers.get("x-admin-key")!==env.ADMIN_API_KEY)return out({error:"admin_unauthorized"},401);
  if(p==="/api/v1/admin/devices"&&method==="GET"){
-  const r=await env.DB.prepare("SELECT device_code,quota_day,remaining_ms,active,created_at_ms,blocked,admin_note,last_heartbeat_ms FROM devices ORDER BY created_at_ms DESC LIMIT 1000").all();
+  const r=await env.DB.prepare("SELECT device_code,quota_day,remaining_ms,CASE WHEN active=1 AND last_heartbeat_ms>? THEN 1 ELSE 0 END AS active,created_at_ms,blocked,admin_note,last_heartbeat_ms FROM devices ORDER BY created_at_ms DESC LIMIT 1000").bind(now-30000).all();
   return out({devices:r.results??[]});
  }
  if(p==="/api/v1/admin/stats"&&method==="GET"){
