@@ -145,7 +145,10 @@ export default {
         const policyStop = settings.serviceEnabled === false || settings.maintenance === true ||
           settings.publicBlocked === true ||
           (settings.forceUpdate === true && settings.minimumVersion && versionLess(appVersion, String(settings.minimumVersion)));
-        const stop = url.pathname.endsWith("/stop") || remaining === 0 || policyStop;
+        const usedBefore = DAILY_QUOTA_MS - quota.remaining_ms;
+        const usedAfter = DAILY_QUOTA_MS - remaining;
+        const sessionEnded = usedBefore < 40 * 60 * 1000 && usedAfter >= 40 * 60 * 1000;
+        const stop = url.pathname.endsWith("/stop") || remaining === 0 || policyStop || sessionEnded;
         await env.DB.prepare(
           "UPDATE devices SET remaining_ms = ?, active = ?, last_heartbeat_ms = ? WHERE device_hash = ?"
         ).bind(remaining, stop ? 0 : 1, stop ? null : now, device.deviceHash).run();
@@ -153,7 +156,7 @@ export default {
           await env.DB.prepare("INSERT INTO device_events(device_code,event,at_ms,detail) VALUES(?,?,?,?)")
             .bind(device.deviceCode, url.pathname.endsWith("/stop") ? "quota_stop" : policyStop ? "policy_stop" : "quota_exhausted", now, "").run();
         }
-        return json({active:!stop,remainingMs:remaining,exhausted:remaining===0,policyBlocked:policyStop});
+        return json({active:!stop,remainingMs:remaining,exhausted:remaining===0,policyBlocked:policyStop,sessionEnded:sessionEnded && !policyStop && remaining>0});
       }
       return json({error:"not_found"},404);
     } catch (error) {
