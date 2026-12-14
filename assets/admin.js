@@ -1,3 +1,4 @@
+fetch("./api-config.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(c=>{if(c?.workerUrl&&$("api")&&!$("api").value)$("api").value=c.workerUrl}).catch(()=>{});
 const $=id=>document.getElementById(id);let devices=[];
 const api=()=>($("api").value||"").trim().replace(/\/$/,"");const key=()=>($("key").value||"").trim();
 async function call(path,method="GET",body){if(!api()||!key())throw Error("آدرس Worker و کلید مدیریت لازم است.");const r=await fetch(api()+path,{method,headers:{"x-admin-key":key(),"content-type":"application/json"},body:body?JSON.stringify(body):undefined});const d=await r.json().catch(()=>({error:"پاسخ نامعتبر"}));if(!r.ok)throw Error(d.error||"خطای سرور "+r.status);return d}
