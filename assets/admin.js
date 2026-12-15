@@ -31,6 +31,7 @@ async function api(path,method="GET",body){
  if(!r.ok)throw Error(d.error||"خطای API: "+r.status);
  return d;
 }
+async function audit(action,detail={}){return api("/admin/audit","POST",{action,detail});}
 function fillPolicy(){
  const p=policy;
  $("dailyQuotaEnabled").checked=p.freeQuotaEnabled!==false;
@@ -79,7 +80,7 @@ $("saveQuota").onclick=async()=>{
   const total=Number($("dailyQuotaMinutes").value),first=Number($("firstConnectionMinutes").value),windowM=Number($("configFetchWindowMinutes").value);
   if(!Number.isSafeInteger(total)||total<2||total>150000000000||!Number.isSafeInteger(first)||first<1||first>=total||!Number.isInteger(windowM)||windowM<0||windowM>1440)throw Error("مقادیر سهمیه معتبر نیست.");
   policy.freeQuotaEnabled=$("dailyQuotaEnabled").checked;policy.freeQuotaTotalMinutes=total;policy.freeQuotaFirstSessionMinutes=first;policy.freeConfigRefreshMinutes=windowM;
-  await savePolicy();const live=await api("/admin/refresh-policy","POST",{});const actual=Number(live.quota?.totalMinutes);if(actual!==total)throw Error("تنظیمات در GitHub ذخیره شد اما API هنوز "+fa(actual)+" دقیقه را گزارش می‌کند؛ اتصال Railway/API را بررسی کنید.");result("quotaResult","تنظیمات در GitHub و API تأیید شد: "+fa(actual)+" دقیقه. اپ مقدار جدید را در همگام‌سازی بعدی می‌گیرد.");
+  await savePolicy();const live=await api("/admin/refresh-policy","POST",{});const actual=Number(live.quota?.totalMinutes);if(actual!==total)throw Error("تنظیمات در GitHub ذخیره شد اما API هنوز "+fa(actual)+" دقیقه را گزارش می‌کند؛ اتصال Railway/API را بررسی کنید.");await audit("quota_saved",{totalMinutes:total,firstSessionMinutes:first,configRefreshMinutes:windowM}).catch(()=>{});result("quotaResult","تنظیمات در GitHub و API تأیید شد: "+fa(actual)+" دقیقه. اپ مقدار جدید را در همگام‌سازی بعدی می‌گیرد.");
  }catch(e){result("quotaResult",e.message,true)}
 };
 $("saveService").onclick=async()=>{
@@ -87,7 +88,7 @@ $("saveService").onclick=async()=>{
   policy.enabled=$("enabled").checked;policy.maintenance=$("maintenance").checked;policy.maintenanceMessage=$("maintenanceMessage").value.trim();
   policy.blocked=$("publicBlocked").checked;policy.forceUpdate=$("forceUpdate").checked;policy.minimumVersion=$("minimumVersion").value.trim();
   policy.minVersionCode=policy.minVersionCode||1;policy.latestVersionName="2.4.6";policy.updateUrl=$("updateUrl").value.trim();policy.message=$("publicMessage").value.trim();
-  await savePolicy();result("serviceResult","تنظیمات سرویس در GitHub ذخیره شد.");
+  await savePolicy();await audit("service_settings_saved",{enabled:policy.enabled,maintenance:policy.maintenance,blocked:policy.blocked,forceUpdate:policy.forceUpdate}).catch(()=>{});result("serviceResult","تنظیمات سرویس در GitHub ذخیره شد.");
  }catch(e){result("serviceResult",e.message,true)}
 };
 $("deviceRows").onclick=async e=>{
@@ -98,14 +99,14 @@ $("deviceRows").onclick=async e=>{
 $("reloadDevices").onclick=()=>refreshDevices().catch(e=>result("deviceResult",e.message,true));
 $("deviceSearch").oninput=()=>{const q=$("deviceSearch").value.toLowerCase();$("deviceRows").querySelectorAll("tr").forEach(row=>row.style.display=row.textContent.toLowerCase().includes(q)?"":"none")};
 $("sendBroadcast").onclick=async()=>{
- try{policy.announcementEnabled=true;policy.announcementTitle="اطلاعیه KianNet";policy.announcementText=$("broadcastText").value.trim();if(!policy.announcementText)throw Error("متن اطلاعیه را وارد کن.");await savePolicy();result("broadcastResult","اطلاعیه در GitHub ثبت شد و برنامه آن را دریافت می‌کند.");}
+ try{policy.announcementEnabled=true;policy.announcementTitle="اطلاعیه KianNet";policy.announcementText=$("broadcastText").value.trim();if(!policy.announcementText)throw Error("متن اطلاعیه را وارد کن.");await savePolicy();await audit("broadcast_saved",{title:policy.announcementTitle}).catch(()=>{});result("broadcastResult","اطلاعیه در GitHub ثبت شد و برنامه آن را دریافت می‌کند.");}
  catch(e){result("broadcastResult",e.message,true)}
 };
 $("createAd").onclick=async()=>{
- try{policy.adEnabled=true;policy.adTitle=$("adTitle").value.trim()||"KianNet";policy.adText=$("adBody").value.trim();policy.adImageUrl=$("adImage").value.trim();policy.adStartAtMs=Number($("adStart").value)||0;policy.adEndAtMs=Number($("adEnd").value)||0;policy.adRepeatMinutes=Number($("adRepeat").value)||0;if(policy.adStartAtMs&&policy.adEndAtMs&&policy.adEndAtMs<=policy.adStartAtMs)throw Error("زمان پایان باید بعد از زمان شروع باشد.");await savePolicy();$("adList").textContent=policy.adTitle+" — "+(policy.adText||"تصویر تبلیغ");result("adResult","تبلیغ در GitHub ذخیره شد.");}
+ try{policy.adEnabled=true;policy.adTitle=$("adTitle").value.trim()||"KianNet";policy.adText=$("adBody").value.trim();policy.adImageUrl=$("adImage").value.trim();policy.adStartAtMs=Number($("adStart").value)||0;policy.adEndAtMs=Number($("adEnd").value)||0;policy.adRepeatMinutes=Number($("adRepeat").value)||0;if(policy.adStartAtMs&&policy.adEndAtMs&&policy.adEndAtMs<=policy.adStartAtMs)throw Error("زمان پایان باید بعد از زمان شروع باشد.");await savePolicy();await audit("advertisement_saved",{title:policy.adTitle,startAtMs:policy.adStartAtMs,endAtMs:policy.adEndAtMs}).catch(()=>{});$("adList").textContent=policy.adTitle+" — "+(policy.adText||"تصویر تبلیغ");result("adResult","تبلیغ در GitHub ذخیره شد.");}
  catch(e){result("adResult",e.message,true)}
 };
-$("loadLogs").onclick=()=>{$("logsList").textContent="این اتصال GitHub/Railway گزارش ممیزی جداگانه ندارد."};
+$("loadLogs").onclick=async()=>{try{const d=await api("/admin/logs");const rows=d.logs||[];$("logsList").textContent=rows.length?rows.map(x=>new Date(x.created_at).toLocaleString("fa-IR")+" | "+x.action+" | "+JSON.stringify(x.detail||{})).join("\n"):"هنوز گزارشی ثبت نشده است.";}catch(e){$("logsList").textContent=e.message;}};
 $("backup").onclick=async()=>{
  try{if(!policy.targetVersionName)await readPolicy();const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(policy,null,2)],{type:"application/json"}));a.download="kiannet-246-policy-backup.json";a.click();URL.revokeObjectURL(a.href);}
  catch(e){$("logsList").textContent=e.message}
