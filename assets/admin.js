@@ -49,6 +49,8 @@ function fillPolicy(){
  $("adTitle").value=p.adTitle||"KianNet";
  $("adBody").value=p.adText||"";
  $("adImage").value=p.adImageUrl||"";
+ $("adStart").value=p.adStartAtMs||"";
+ $("adEnd").value=p.adEndAtMs||"";
  $("adRepeat").value=p.adRepeatMinutes??0;
  $("adList").textContent=p.adEnabled?(p.adTitle||"KianNet")+" — "+(p.adText||"تبلیغ فعال"):"تبلیغی فعال نیست.";
  updateQuotaPreview();
@@ -100,7 +102,7 @@ $("sendBroadcast").onclick=async()=>{
  catch(e){result("broadcastResult",e.message,true)}
 };
 $("createAd").onclick=async()=>{
- try{policy.adEnabled=true;policy.adTitle=$("adTitle").value.trim()||"KianNet";policy.adText=$("adBody").value.trim();policy.adImageUrl=$("adImage").value.trim();policy.adRepeatMinutes=Number($("adRepeat").value)||0;await savePolicy();$("adList").textContent=policy.adTitle+" — "+(policy.adText||"تصویر تبلیغ");result("adResult","تبلیغ در GitHub ذخیره شد.");}
+ try{policy.adEnabled=true;policy.adTitle=$("adTitle").value.trim()||"KianNet";policy.adText=$("adBody").value.trim();policy.adImageUrl=$("adImage").value.trim();policy.adStartAtMs=Number($("adStart").value)||0;policy.adEndAtMs=Number($("adEnd").value)||0;policy.adRepeatMinutes=Number($("adRepeat").value)||0;if(policy.adStartAtMs&&policy.adEndAtMs&&policy.adEndAtMs<=policy.adStartAtMs)throw Error("زمان پایان باید بعد از زمان شروع باشد.");await savePolicy();$("adList").textContent=policy.adTitle+" — "+(policy.adText||"تصویر تبلیغ");result("adResult","تبلیغ در GitHub ذخیره شد.");}
  catch(e){result("adResult",e.message,true)}
 };
 $("loadLogs").onclick=()=>{$("logsList").textContent="این اتصال GitHub/Railway گزارش ممیزی جداگانه ندارد."};
