@@ -37,7 +37,7 @@ function fillPolicy(){
  $("dailyQuotaEnabled").checked=p.freeQuotaEnabled!==false;
  $("dailyQuotaMinutes").value=p.freeQuotaTotalMinutes??70;
  $("firstConnectionMinutes").value=p.freeQuotaFirstSessionMinutes??40;
- $("dailyQuotaMinutes").min="0";$("firstConnectionMinutes").min="0";
+ $("dailyQuotaMinutes").min="0";$("dailyQuotaMinutes").max="999";$("firstConnectionMinutes").min="0";$("firstConnectionMinutes").max="999";$("configFetchWindowMinutes").min="0";$("configFetchWindowMinutes").max="999";
  $("firstConnectionMinutes").max=String(Math.max(0,Number($("dailyQuotaMinutes").value)||0));
  $("configFetchWindowMinutes").value=p.freeConfigRefreshMinutes??30;
  $("enabled").checked=p.enabled!==false;
@@ -80,7 +80,7 @@ $("connect").onclick=async()=>{
 $("saveQuota").onclick=async()=>{
  try{
   const total=Number($("dailyQuotaMinutes").value),firstRaw=Number($("firstConnectionMinutes").value),windowM=Number($("configFetchWindowMinutes").value);
-  if(!Number.isSafeInteger(total)||total<0||total>150000000000||!Number.isSafeInteger(firstRaw)||!Number.isInteger(windowM)||windowM<0||windowM>1440)throw Error("مقادیر سهمیه معتبر نیست.");
+  if(!Number.isInteger(total)||total<0||total>999||!Number.isInteger(firstRaw)||firstRaw<0||firstRaw>999||!Number.isInteger(windowM)||windowM<0||windowM>999)throw Error("همه مقادیر باید عدد صحیح بین ۰ تا ۹۹۹ باشند.");
   const first=Math.min(total,Math.max(0,firstRaw));$("firstConnectionMinutes").value=String(first);
   policy.freeQuotaEnabled=$("dailyQuotaEnabled").checked;policy.freeQuotaTotalMinutes=total;policy.freeQuotaFirstSessionMinutes=first;policy.freeConfigRefreshMinutes=windowM;
   await savePolicy();const live=await api("/admin/refresh-policy","POST",{});const actual=Number(live.quota?.totalMinutes);if(actual!==total)throw Error("تنظیمات در GitHub ذخیره شد اما API هنوز "+fa(actual)+" دقیقه را گزارش می‌کند؛ اتصال Railway/API را بررسی کنید.");await audit("quota_saved",{totalMinutes:total,firstSessionMinutes:first,configRefreshMinutes:windowM}).catch(()=>{});result("quotaResult","تنظیمات در GitHub و API تأیید شد: "+fa(actual)+" دقیقه. اپ مقدار جدید را در همگام‌سازی بعدی می‌گیرد.");
