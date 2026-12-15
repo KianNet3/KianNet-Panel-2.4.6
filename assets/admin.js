@@ -77,7 +77,7 @@ $("saveQuota").onclick=async()=>{
   const total=Number($("dailyQuotaMinutes").value),first=Number($("firstConnectionMinutes").value),windowM=Number($("configFetchWindowMinutes").value);
   if(!Number.isInteger(total)||total<2||total>1440||!Number.isInteger(first)||first<1||first>=total||!Number.isInteger(windowM)||windowM<0||windowM>1440)throw Error("مقادیر سهمیه معتبر نیست.");
   policy.freeQuotaEnabled=$("dailyQuotaEnabled").checked;policy.freeQuotaTotalMinutes=total;policy.freeQuotaFirstSessionMinutes=first;policy.freeConfigRefreshMinutes=windowM;
-  await savePolicy();result("quotaResult","تنظیمات سهمیه در GitHub ذخیره شد؛ سرور حداکثر تا ۱۵ ثانیه آن را دریافت می‌کند.");
+  await savePolicy();const live=await api("/admin/refresh-policy","POST",{});const actual=Number(live.quota?.totalMinutes);if(actual!==total)throw Error("تنظیمات در GitHub ذخیره شد اما API هنوز "+fa(actual)+" دقیقه را گزارش می‌کند؛ اتصال Railway/API را بررسی کنید.");result("quotaResult","تنظیمات در GitHub و API تأیید شد: "+fa(actual)+" دقیقه. اپ مقدار جدید را در همگام‌سازی بعدی می‌گیرد.");
  }catch(e){result("quotaResult",e.message,true)}
 };
 $("saveService").onclick=async()=>{
