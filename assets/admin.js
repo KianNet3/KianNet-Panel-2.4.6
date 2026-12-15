@@ -34,12 +34,12 @@ async function api(path,method="GET",body){
 async function audit(action,detail={}){return api("/admin/audit","POST",{action,detail});}
 function fillPolicy(){
  const p=policy;
- $("dailyQuotaEnabled").checked=p.freeQuotaEnabled!==false;
- $("dailyQuotaMinutes").value=p.freeQuotaTotalMinutes??70;
- $("firstConnectionMinutes").value=p.freeQuotaFirstSessionMinutes??40;
+ $("dailyQuotaEnabled").checked=p.freeQuotaEnabled===true;
+ $("dailyQuotaMinutes").value=p.freeQuotaTotalMinutes??0;
+ $("firstConnectionMinutes").value=p.freeQuotaFirstSessionMinutes??0;
  $("dailyQuotaMinutes").min="0";$("dailyQuotaMinutes").max="999";$("firstConnectionMinutes").min="0";$("firstConnectionMinutes").max="999";$("configFetchWindowMinutes").min="0";$("configFetchWindowMinutes").max="999";
  $("firstConnectionMinutes").max=String(Math.max(0,Number($("dailyQuotaMinutes").value)||0));
- $("configFetchWindowMinutes").value=p.freeConfigRefreshMinutes??30;
+ $("configFetchWindowMinutes").value=p.freeConfigRefreshMinutes??0;
  $("enabled").checked=p.enabled!==false;
  $("maintenance").checked=!!p.maintenance;
  $("maintenanceMessage").value=p.maintenanceMessage||"";
@@ -60,7 +60,7 @@ function fillPolicy(){
 }
 function updateQuotaPreview(){
  const total=Math.max(0,Number($("dailyQuotaMinutes").value)||0),first=Math.max(0,Number($("firstConnectionMinutes").value)||0),windowM=Math.max(0,Number($("configFetchWindowMinutes").value)||0);
- $("quotaPreview").textContent="اتصال دوم: "+fa(Math.max(0,total-first))+" دقیقه · بازه دریافت کانفیگ‌ها: "+fa(windowM)+" دقیقه · بازنشانی روزانه ساعت ۰۰:۰۰ تهران";
+ $("quotaPreview").textContent="اتصال دوم: "+fa(Math.max(0,total-first))+" دقیقه · بازنشانی روزانه ساعت ۰۰:۰۰ تهران";
 }
 async function refreshDevices(){
  const data=await api("/admin/devices");devices=data.devices||[];
@@ -85,6 +85,18 @@ $("saveQuota").onclick=async()=>{
   policy.freeQuotaEnabled=$("dailyQuotaEnabled").checked;policy.freeQuotaTotalMinutes=total;policy.freeQuotaFirstSessionMinutes=first;policy.freeConfigRefreshMinutes=windowM;
   await savePolicy();const live=await api("/admin/refresh-policy","POST",{});const actual=Number(live.quota?.totalMinutes);if(actual!==total)throw Error("تنظیمات در GitHub ذخیره شد اما API هنوز "+fa(actual)+" دقیقه را گزارش می‌کند؛ اتصال Railway/API را بررسی کنید.");await audit("quota_saved",{totalMinutes:total,firstSessionMinutes:first,configRefreshMinutes:windowM}).catch(()=>{});result("quotaResult","تنظیمات در GitHub و API تأیید شد: "+fa(actual)+" دقیقه. اپ مقدار جدید را در همگام‌سازی بعدی می‌گیرد.");
  }catch(e){result("quotaResult",e.message,true)}
+};
+$("saveConfigRefresh").onclick=async()=>{
+ try{
+  const windowM=Number($("configFetchWindowMinutes").value);
+  if(!Number.isInteger(windowM)||windowM<0||windowM>999)throw Error("فاصله باید عدد صحیح بین ۰ تا ۹۹۹ دقیقه باشد.");
+  policy.freeConfigRefreshMinutes=windowM;
+  await savePolicy();
+  try{await api("/admin/refresh-policy","POST",{});}
+  catch(apiError){throw Error("در GitHub ذخیره شد؛ اما همگام‌سازی API ناموفق بود: "+apiError.message);}
+  await audit("config_refresh_saved",{configRefreshMinutes:windowM}).catch(()=>{});
+  result("configRefreshResult",windowM===0?"ذخیره شد؛ بروزرسانی خودکار کانفیگ‌ها خاموش است.":"ذخیره و همگام‌سازی شد؛ برنامه هر "+fa(windowM)+" دقیقه کانفیگ‌ها را دریافت می‌کند.");
+ }catch(e){result("configRefreshResult",e.message,true)}
 };
 $("saveService").onclick=async()=>{
  try{
@@ -115,4 +127,4 @@ $("backup").onclick=async()=>{
  catch(e){$("logsList").textContent=e.message}
 };
 $("dailyQuotaMinutes").addEventListener("input",()=>{$("firstConnectionMinutes").max=String(Math.max(0,Number($("dailyQuotaMinutes").value)||0));if(Number($("firstConnectionMinutes").value)>Number($("dailyQuotaMinutes").value))$("firstConnectionMinutes").value=$("dailyQuotaMinutes").value;updateQuotaPreview();});
-["firstConnectionMinutes","configFetchWindowMinutes"].forEach(id=>$(id).addEventListener("input",updateQuotaPreview));
+["firstConnectionMinutes"].forEach(id=>$(id).addEventListener("input",updateQuotaPreview));
