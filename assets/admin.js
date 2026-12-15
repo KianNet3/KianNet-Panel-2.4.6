@@ -37,6 +37,8 @@ function fillPolicy(){
  $("dailyQuotaEnabled").checked=p.freeQuotaEnabled!==false;
  $("dailyQuotaMinutes").value=p.freeQuotaTotalMinutes??70;
  $("firstConnectionMinutes").value=p.freeQuotaFirstSessionMinutes??40;
+ $("dailyQuotaMinutes").min="0";$("firstConnectionMinutes").min="0";
+ $("firstConnectionMinutes").max=String(Math.max(0,Number($("dailyQuotaMinutes").value)||0));
  $("configFetchWindowMinutes").value=p.freeConfigRefreshMinutes??30;
  $("enabled").checked=p.enabled!==false;
  $("maintenance").checked=!!p.maintenance;
@@ -77,8 +79,9 @@ $("connect").onclick=async()=>{
 };
 $("saveQuota").onclick=async()=>{
  try{
-  const total=Number($("dailyQuotaMinutes").value),first=Number($("firstConnectionMinutes").value),windowM=Number($("configFetchWindowMinutes").value);
-  if(!Number.isSafeInteger(total)||total<2||total>150000000000||!Number.isSafeInteger(first)||first<1||first>=total||!Number.isInteger(windowM)||windowM<0||windowM>1440)throw Error("مقادیر سهمیه معتبر نیست.");
+  const total=Number($("dailyQuotaMinutes").value),firstRaw=Number($("firstConnectionMinutes").value),windowM=Number($("configFetchWindowMinutes").value);
+  if(!Number.isSafeInteger(total)||total<0||total>150000000000||!Number.isSafeInteger(firstRaw)||!Number.isInteger(windowM)||windowM<0||windowM>1440)throw Error("مقادیر سهمیه معتبر نیست.");
+  const first=Math.min(total,Math.max(0,firstRaw));$("firstConnectionMinutes").value=String(first);
   policy.freeQuotaEnabled=$("dailyQuotaEnabled").checked;policy.freeQuotaTotalMinutes=total;policy.freeQuotaFirstSessionMinutes=first;policy.freeConfigRefreshMinutes=windowM;
   await savePolicy();const live=await api("/admin/refresh-policy","POST",{});const actual=Number(live.quota?.totalMinutes);if(actual!==total)throw Error("تنظیمات در GitHub ذخیره شد اما API هنوز "+fa(actual)+" دقیقه را گزارش می‌کند؛ اتصال Railway/API را بررسی کنید.");await audit("quota_saved",{totalMinutes:total,firstSessionMinutes:first,configRefreshMinutes:windowM}).catch(()=>{});result("quotaResult","تنظیمات در GitHub و API تأیید شد: "+fa(actual)+" دقیقه. اپ مقدار جدید را در همگام‌سازی بعدی می‌گیرد.");
  }catch(e){result("quotaResult",e.message,true)}
@@ -111,4 +114,5 @@ $("backup").onclick=async()=>{
  try{if(!policy.targetVersionName)await readPolicy();const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(policy,null,2)],{type:"application/json"}));a.download="kiannet-246-policy-backup.json";a.click();URL.revokeObjectURL(a.href);}
  catch(e){$("logsList").textContent=e.message}
 };
-["dailyQuotaMinutes","firstConnectionMinutes","configFetchWindowMinutes"].forEach(id=>$(id).addEventListener("input",updateQuotaPreview));
+$("dailyQuotaMinutes").addEventListener("input",()=>{$("firstConnectionMinutes").max=String(Math.max(0,Number($("dailyQuotaMinutes").value)||0));if(Number($("firstConnectionMinutes").value)>Number($("dailyQuotaMinutes").value))$("firstConnectionMinutes").value=$("dailyQuotaMinutes").value;updateQuotaPreview();});
+["firstConnectionMinutes","configFetchWindowMinutes"].forEach(id=>$(id).addEventListener("input",updateQuotaPreview));
