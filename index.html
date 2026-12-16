@@ -10,7 +10,7 @@
 <div class="shell">
   <aside class="sidebar">
     <div class="brand"><div class="brand-mark">K</div><div><b>KianNet</b><small>CONTROL CENTER · 2.4.6</small></div></div>
-    <nav><button class="nav active" data-view="overview">◈ <span>نمای کلی</span></button><button class="nav" data-view="devices">▦ <span>دستگاه‌ها و سهمیه</span></button><button class="nav" data-view="settings">⚙ <span>اتصال به سرور</span></button><a class="nav" href="admin.html" style="display:block;text-decoration:none">✦ <span>مدیریت پیشرفته</span></a></nav>
+    <nav><button class="nav active" data-view="overview">◈ <span>نمای کلی</span></button><button class="nav" data-view="devices">▦ <span>دستگاه‌ها و سهمیه</span></button><button class="nav" data-view="settings">⚙ <span>اتصال به سرور</span></button></nav>
     <div class="side-foot"><span class="pulse"></span> پنل اختصاصی نسخه ۲.۴.۶</div>
   </aside>
   <main>
@@ -40,10 +40,10 @@
         <div class="security-note">کلید مدیریت فقط در حافظه همین مرورگر تا زمان بستن تب نگهداری می‌شود. آن را داخل کد سایت یا مخزن GitHub قرار نده.</div>
         <div class="actions"><button class="btn" id="save-settings">ذخیره و آزمایش اتصال</button><span id="connection-state"></span></div>
       </div>
-      <div class="panel-card info-card"><h3>تنظیمات لازم در Cloudflare</h3><ul><li>متغیر محرمانه <code>ADMIN_API_KEY</code> را تعریف کن.</li><li>متغیر محرمانه <code>DEVICE_HASH_SECRET</code> را تعریف کن.</li><li>دیتابیس D1 را با فایل <code>worker/schema.sql</code> بساز و به Worker با نام <code>DB</code> متصل کن.</li><li>مقدار <code>database_id</code> در فایل <code>worker/wrangler.toml</code> را با شناسه واقعی دیتابیس جایگزین کن.</li></ul></div>
+      <div class="panel-card info-card"><h3>تنظیمات لازم در Cloudflare</h3><ul><li>متغیر محرمانه <code>ADMIN_API_KEY</code> را تعریف کن.</li><li>متغیر محرمانه <code>DEVICE_HASH_SECRET</code> را تعریف کن.</li><li>دیتابیس اصلی KianNet با اجرای مهاجرت‌های API به‌روزرسانی می‌شود.</li><li>نشانی API به‌صورت پیش‌فرض تنظیم شده است؛ فقط کلید محرمانه مدیریت را وارد کن.</li></ul></div>
     </section>
   </main>
 </div>
-<div class="modal hidden" id="quota-modal"><div class="modal-box"><button class="close" id="close-modal">×</button><div class="eyebrow">DEVICE QUOTA</div><h3>تنظیم سهمیه دستگاه</h3><p id="modal-device"></p><label>دقیقه باقی‌مانده (۰ تا ۷۰)</label><input id="quota-minutes" type="number" min="0" max="70" value="70"><div class="actions"><button class="btn" id="apply-quota">ثبت سهمیه</button><button class="btn ghost" id="cancel-quota">انصراف</button></div><div id="quota-result"></div></div></div>
-<script src="assets/app.js"></script>
+<div class="modal hidden" id="quota-modal"><div class="modal-box"><button class="close" id="close-modal">×</button><div class="eyebrow">DEVICE QUOTA</div><h3>تنظیم سهمیه دستگاه</h3><p id="modal-device"></p><label>دقیقه سهمیه رایگان روزانه</label><input id="quota-minutes" type="number" min="0" max="1000000" value="70"><div class="actions"><button class="btn" id="apply-quota">ثبت سهمیه</button><button class="btn ghost" id="cancel-quota">انصراف</button></div><div id="quota-result"></div></div></div>
+<script src="assets/app.js?v=246api"></script>
 </body></html>
