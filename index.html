@@ -4,17 +4,23 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#080d1b"><meta name="description" content="پنل مدیریت اختصاصی KianNet VPN نسخه ۲.۴.۶">
   <title>پنل مدیریت KianNet VPN 2.4.6</title>
-  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/style.css?v=246-design1">
 </head>
 <body>
 <div class="shell">
   <aside class="sidebar">
     <div class="brand"><div class="brand-mark">K</div><div><b>KianNet</b><small>CONTROL CENTER · 2.4.6</small></div></div>
-    <nav><button class="nav active" data-view="overview">◈ <span>نمای کلی</span></button><button class="nav" data-view="devices">▦ <span>دستگاه‌ها و سهمیه</span></button><button class="nav" data-view="settings">⚙ <span>اتصال به سرور</span></button></nav>
+    <nav>
+      <div class="nav-label">مدیریت اصلی</div>
+      <button class="nav active" data-view="overview">▦ <span>داشبورد</span></button>
+      <button class="nav" data-view="devices">♙ <span>دستگاه‌ها و سهمیه</span></button>
+      <div class="nav-label nav-label-settings">تنظیمات</div>
+      <button class="nav" data-view="settings">⚙ <span>اتصال به سرور</span></button>
+    </nav>
     <div class="side-foot"><span class="pulse"></span> پنل اختصاصی نسخه ۲.۴.۶</div>
   </aside>
   <main>
-    <header><div><div class="eyebrow">KIANNET / ADMINISTRATION</div><h1 id="page-title">نمای کلی</h1></div><div class="head-actions"><span class="version">VERSION 2.4.6</span><button class="btn ghost" id="refresh">↻ بروزرسانی</button></div></header>
+    <header><div><div class="eyebrow">KIANNET / ADMINISTRATION</div><h1 id="page-title">نمای کلی</h1></div><div class="head-actions"><span class="version">VERSION 2.4.6</span><button class="btn ghost" id="refresh">↻ بروزرسانی</button><div class="head-avatar" aria-label="KianNet Admin">K</div></div></header>
     <section id="connection-warning" class="notice"><b>اتصال پنل تنظیم نشده</b><span>برای مشاهده اطلاعات، نشانی Worker و کلید مدیریت را در بخش «اتصال به سرور» وارد کن.</span><button class="btn small" data-goto="settings">تنظیم اتصال</button></section>
     <section id="overview" class="view">
       <div class="welcome"><div><div class="eyebrow">KIAN NET VPN</div><h2>مدیریت هوشمند کاربران</h2><p>کنترل دستگاه‌ها و سهمیه رایگان روزانه از یک پنل اختصاصی.</p></div><div class="welcome-icon">K<span>✦</span></div></div>
