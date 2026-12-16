@@ -1,12 +1,12 @@
 const $=id=>document.getElementById(id);
-let users=[], selectedUserId=null, defaultFreeMinutes=70;
-const API_DEFAULT="https://kiannet-api-246.kian-shirvani-88.workers.dev";
+let users=[], selectedUserId=null, defaultFreeMinutes=70, adminToken="";
+const API_DEFAULT="https://kiannet-api-staging.kian-shirvani-88.workers.dev";
 const api=()=>($("api-url").value||"").trim().replace(/\/$/,"");
 const key=()=>($("admin-key").value||"").trim();
 function show(view){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("hidden",x.id!==view));document.querySelectorAll(".nav").forEach(x=>x.classList.toggle("active",x.dataset.view===view));$("page-title").textContent=({overview:"نمای کلی",devices:"دستگاه‌ها و سهمیه",settings:"اتصال به سرور"})[view];}
 async function request(path,method="GET",body){
- if(!api()||!key())throw Error("آدرس API و کلید مدیریت را وارد کن.");
- const res=await fetch(api()+path,{method,headers:{"x-api-key":key(),"content-type":"application/json","accept":"application/json"},body:body?JSON.stringify(body):undefined,cache:"no-store"});
+ if(!api()||!adminToken)throw Error("ابتدا کلید مدیریت را وارد و اتصال را آزمایش کن.");
+ const res=await fetch(api()+path,{method,headers:{"authorization":"Bearer "+adminToken,"content-type":"application/json","accept":"application/json"},body:body?JSON.stringify(body):undefined,cache:"no-store"});
  const data=await res.json().catch(()=>({error:"پاسخ نامعتبر سرور"}));
  if(!res.ok)throw Error(data.error||("HTTP "+res.status));
  return data;
@@ -78,9 +78,23 @@ $("apply-quota").addEventListener("click",async()=>{
  }catch(e){$("quota-result").textContent=e.message}
 });
 $("save-settings").addEventListener("click",async()=>{
- localStorage.setItem("kian246_api",api());
- await load();
+ try {
+  if(!api()||!key()) throw Error("آدرس API و کلید مدیریت را وارد کن.");
+  const login=await fetch(api()+"/admin/auth/login",{method:"POST",headers:{"content-type":"application/json","accept":"application/json"},body:JSON.stringify({password:key()}),cache:"no-store"});
+  const auth=await login.json().catch(()=>({}));
+  if(!login.ok||!auth.success||!auth.token) throw Error(auth.error||"ورود مدیر ناموفق بود.");
+  adminToken=auth.token;
+  localStorage.setItem("kian246_api",api());
+  $("admin-key").value="";
+  await load();
+ } catch(e) {
+  adminToken="";
+  $("connection-warning").classList.remove("hidden");
+  $("connection-warning").querySelector("span").textContent=e.message;
+  $("connection-state").textContent=e.message;
+  $("connection-state").style.color="var(--red)";
+ }
 });
-$("admin-key").addEventListener("input",()=>{$("connection-state").textContent="برای آزمایش، ذخیره و آزمایش اتصال را بزن.";$("connection-state").style.color="var(--muted)"});
+$("admin-key").addEventListener("input",()=>{adminToken="";$("connection-state").textContent="برای آزمایش، ذخیره و آزمایش اتصال را بزن.";$("connection-state").style.color="var(--muted)"});
 const savedUrl=localStorage.getItem("kian246_api");
 $("api-url").value=savedUrl||API_DEFAULT;
