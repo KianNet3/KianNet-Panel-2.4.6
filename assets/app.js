@@ -168,3 +168,4 @@ $("save-policy").addEventListener("click",async()=>{
 $("admin-key").addEventListener("input",()=>{adminToken="";sessionStorage.removeItem("kian246_admin_token");$("connection-state").textContent="برای آزمایش، ذخیره و آزمایش اتصال را بزن.";$("connection-state").style.color="var(--muted)"});
 const savedUrl=localStorage.getItem("kian246_api");
 $("api-url").value=savedUrl||API_DEFAULT;
+if(adminToken)load();
