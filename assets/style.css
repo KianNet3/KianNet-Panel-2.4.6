@@ -56,3 +56,16 @@ th,td{text-align:right;padding:12px 13px;border-bottom:1px solid #1e2d43;font-si
 .btn:active,.table-action:active{transform:translateY(1px)}
 @media(max-width:900px){.nav-label{display:none}.head-avatar{display:none}}
 @media(max-width:600px){.nav-label{display:none}.nav-label-settings{display:none}.head-actions{gap:7px}}
+
+.policy-section{border-top:1px solid var(--line);margin-top:22px;padding-top:18px}
+.policy-section>.section-head{margin-bottom:14px}
+.policy-section h3{font-size:14px;margin:0}
+.policy-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.policy-group{background:#0d192a;border:1px solid var(--line);border-radius:12px;padding:13px;min-width:0}
+.policy-group h4{font-size:11px;color:#8dcaff;margin:0 0 10px}
+.policy-group textarea{width:100%;resize:vertical;min-height:44px;background:#0b1524;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:9px;font:11px Vazirmatn,sans-serif;outline:none}
+.policy-group textarea:focus{border-color:var(--blue)}
+.policy-group input[type=checkbox]{width:16px;height:16px;accent-color:var(--blue);margin:0 0 0 7px;flex:0 0 16px}
+.policy-group .check-row{display:flex;align-items:center;gap:4px;margin:8px 0;color:#c5d6e9;font-size:10px}
+.policy-group input:not([type=checkbox]){margin-bottom:5px}
+@media(max-width:700px){.policy-grid{grid-template-columns:1fr}}
