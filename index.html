@@ -43,8 +43,52 @@
       <div class="panel-card settings-card">
         <label>آدرس Worker API</label><input id="api-url" placeholder="https://your-worker.your-subdomain.workers.dev">
         <label>کلید مدیریت (ADMIN_API_KEY)</label><input id="admin-key" type="password" placeholder="کلید محرمانه Cloudflare Worker">
-        <div class="security-note">کلید مدیریت فقط در حافظه همین مرورگر تا زمان بستن تب نگهداری می‌شود. آن را داخل کد سایت یا مخزن GitHub قرار نده.</div>
+        <div class="security-note">کلید مدیریت فقط برای ورود استفاده می‌شود؛ پنل پس از ورود، توکن کوتاه‌مدت امن دریافت می‌کند و کلید را در درخواست‌های عادی ارسال نمی‌کند.</div>
         <div class="actions"><button class="btn" id="save-settings">ذخیره و آزمایش اتصال</button><span id="connection-state"></span></div>
+        <div class="policy-section">
+          <div class="section-head"><div><h3>کنترل کامل برنامه ۲.۴.۶</h3><p>تمام تنظیمات زیر مستقیماً از API مرکزی روی برنامه اعمال می‌شوند.</p></div></div>
+          <div class="policy-grid">
+            <div class="policy-group"><h4>وضعیت سرویس</h4>
+              <label class="check-row"><input id="service-enabled" type="checkbox"> فعال بودن سرویس</label>
+              <label class="check-row"><input id="maintenance-enabled" type="checkbox"> حالت تعمیرات</label>
+              <label class="check-row"><input id="blocked" type="checkbox"> مسدودسازی دسترسی برنامه</label>
+              <label>پیام مسدودی / تعمیرات</label><textarea id="maintenance-message" rows="2"></textarea>
+            </div>
+            <div class="policy-group"><h4>سهمیه رایگان</h4>
+              <label class="check-row"><input id="free-quota-enabled" type="checkbox"> فعال بودن سهمیه رایگان</label>
+              <label>کل دقیقه روزانه</label><input id="default-free-daily-minutes" type="number" min="0" max="1440">
+              <label>دقیقه نشست اول</label><input id="free-quota-first-session-minutes" type="number" min="1" max="1440">
+              <label>بازه بروزرسانی کانفیگ (دقیقه)</label><input id="free-config-refresh-minutes" type="number" min="5" max="360">
+              <label class="check-row"><input id="apply-to-existing" type="checkbox"> اعمال سهمیه پیش‌فرض روی کاربران فعلی</label>
+            </div>
+            <div class="policy-group"><h4>نسخه و بروزرسانی</h4>
+              <label>آخرین نسخه</label><input id="latest-app-version" placeholder="2.4.6">
+              <label>حداقل نسخه مجاز</label><input id="minimum-supported-app-version" placeholder="2.4.6">
+              <label class="check-row"><input id="force-update" type="checkbox"> اجبار به بروزرسانی</label>
+              <label>پیام بروزرسانی</label><textarea id="app-update-message" rows="2"></textarea>
+              <label>لینک دریافت برنامه</label><input id="app-download-url" placeholder="https://...">
+            </div>
+            <div class="policy-group"><h4>تبلیغات برنامه</h4>
+              <label class="check-row"><input id="ads-home-enabled" type="checkbox"> تبلیغ صفحه اصلی</label>
+              <label class="check-row"><input id="ads-interstitial-enabled" type="checkbox"> تبلیغ بین‌صفحه‌ای</label>
+              <label>عنوان تبلیغ</label><input id="ad-title">
+              <label>متن تبلیغ</label><textarea id="ad-text" rows="2"></textarea>
+              <label>آدرس تصویر تبلیغ</label><input id="ad-image-url" placeholder="https://...">
+              <label>مدت نمایش (ثانیه)</label><input id="ad-duration-seconds" type="number" min="1" max="60">
+              <label>تکرار تبلیغ (دقیقه)</label><input id="ad-repeat-minutes" type="number" min="1" max="1440">
+            </div>
+            <div class="policy-group"><h4>اطلاعیه سراسری</h4>
+              <label class="check-row"><input id="announcement-enabled" type="checkbox"> فعال بودن اطلاعیه</label>
+              <label>عنوان اطلاعیه</label><input id="announcement-title">
+              <label>متن اطلاعیه</label><textarea id="announcement-text" rows="3"></textarea>
+            </div>
+            <div class="policy-group"><h4>قیمت‌های اتصال اختصاصی</h4>
+              <label>قیمت هر دقیقه ۳۰ روزه (تومان)</label><input id="price-per-minute-30-days-toman" type="number" min="0">
+              <label>قیمت هر دقیقه ۶۰ روزه (تومان)</label><input id="price-per-minute-60-days-toman" type="number" min="0">
+            </div>
+          </div>
+          <div class="actions"><button class="btn" id="save-policy">ذخیره و اعمال همه تنظیمات</button><span id="policy-state"></span></div>
+        </div>
       </div>
       <div class="panel-card info-card"><h3>تنظیمات لازم در Cloudflare</h3><ul><li>متغیر محرمانه <code>ADMIN_API_KEY</code> را تعریف کن.</li><li>متغیر محرمانه <code>DEVICE_HASH_SECRET</code> را تعریف کن.</li><li>دیتابیس اصلی KianNet با اجرای مهاجرت‌های API به‌روزرسانی می‌شود.</li><li>نشانی API به‌صورت پیش‌فرض تنظیم شده است؛ فقط کلید محرمانه مدیریت را وارد کن.</li></ul></div>
     </section>
